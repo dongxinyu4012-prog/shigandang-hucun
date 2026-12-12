@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1459558670591453698}
   - component: {fileID: 1020889955403598687}
   - component: {fileID: 8458187298108228060}
+  - component: {fileID: 2250548857692444352}
   m_Layer: 0
   m_Name: Enemy
   m_TagString: Untagged
@@ -107,3 +108,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Shigandang.Enemy.EnemyMover
   moveSpeed: 2
   arriveDistance: 0.05
+--- !u!114 &2250548857692444352
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2635291681226226217}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3f6f444bfc670d44afb246dd11b4214, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Shigandang.Enemy.EnemyHealth
+  maxHealth: 30

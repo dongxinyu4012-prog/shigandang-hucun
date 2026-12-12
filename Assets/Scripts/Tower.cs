@@ -1,0 +1,97 @@
+using Shigandang.Enemy;
+using UnityEngine;
+
+namespace Shigandang.Tower
+{
+    /// <summary>
+    /// 任务02：防御塔。自动寻找射程内最近的敌人，
+    /// 按固定间隔发射追踪子弹。任务02 只做这一种塔，
+    /// 后面 6 种塔都是在它基础上改数值和加特殊效果。
+    /// </summary>
+    public class Tower : MonoBehaviour
+    {
+        [Header("攻击")]
+        [Tooltip("射程，单位是 Unity 单位")]
+        [SerializeField] private float range = 3f;
+
+        [Tooltip("每发子弹的伤害")]
+        [SerializeField] private int damage = 10;
+
+        [Tooltip("两次发射之间隔几秒")]
+        [SerializeField] private float fireInterval = 0.8f;
+
+        [Header("子弹")]
+        [Tooltip("把 Projectile 预制体拖进来")]
+        [SerializeField] private GameObject projectilePrefab;
+
+        private float fireTimer;
+
+        private void Update()
+        {
+            fireTimer -= Time.deltaTime;
+
+            if (fireTimer > 0f)
+            {
+                return;
+            }
+
+            EnemyHealth target = FindNearestEnemyInRange();
+
+            if (target == null)
+            {
+                return;
+            }
+
+            FireAt(target);
+            fireTimer = fireInterval;
+        }
+
+        private EnemyHealth FindNearestEnemyInRange()
+        {
+            EnemyHealth nearest = null;
+            float nearestDistance = range;
+
+            foreach (EnemyHealth enemy in EnemyHealth.ActiveEnemies)
+            {
+                if (enemy == null || !enemy.IsAlive)
+                {
+                    continue;
+                }
+
+                float distance = Vector3.Distance(transform.position, enemy.transform.position);
+
+                if (distance <= nearestDistance)
+                {
+                    nearest = enemy;
+                    nearestDistance = distance;
+                }
+            }
+
+            return nearest;
+        }
+
+        private void FireAt(EnemyHealth target)
+        {
+            if (projectilePrefab == null)
+            {
+                Debug.LogError("Tower：没有拖入 Projectile Prefab");
+                return;
+            }
+
+            GameObject projectileObject = Instantiate(
+                projectilePrefab,
+                transform.position,
+                Quaternion.identity);
+
+            projectileObject.GetComponent<Projectile>().Init(target, damage);
+        }
+
+        // 在 Scene 视图里选中塔时画出射程圈，方便摆位时看覆盖范围。
+        // 只在编辑器里显示，游戏运行时看不见。
+        private void OnDrawGizmosSelected()
+        {
+            Gizmos.color = Color.cyan;
+            Gizmos.DrawWireSphere(transform.position, range);
+        }
+    }
+}
