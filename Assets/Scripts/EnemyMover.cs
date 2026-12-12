@@ -1,10 +1,12 @@
+using Shigandang.Core;
 using UnityEngine;
 
 namespace Shigandang.Enemy
 {
     /// <summary>
-    /// 任务01：让敌人沿一组路点（Waypoint）依次移动。
+    /// 任务03版（替换任务01版）：让敌人沿一组路点（Waypoint）依次移动。
     /// 路点就是地图上预先摆好的空物体，敌人从第0个走到最后一个。
+    /// 本版新增：到达最后一个路点（村口）时扣玩家 1 点生命。
     /// </summary>
     public class EnemyMover : MonoBehaviour
     {
@@ -15,15 +17,21 @@ namespace Shigandang.Enemy
         [Tooltip("离路点多近算到达")]
         [SerializeField] private float arriveDistance = 0.05f;
 
+        [Header("到达村口")]
+        [Tooltip("到达村口时扣玩家几点生命")]
+        [SerializeField] private int lifeDamage = 1;
+
         // 路点数组由 EnemySpawner 在生成敌人时传入，
         // 这样所有敌人共用同一条路径，不用逐个在 Inspector 里拖。
         private Transform[] waypoints;
         private int currentIndex;
+        private bool reachedEnd;
 
         public void Init(Transform[] pathWaypoints)
         {
             waypoints = pathWaypoints;
             currentIndex = 0;
+            reachedEnd = false;
 
             if (waypoints != null && waypoints.Length > 0)
             {
@@ -33,7 +41,7 @@ namespace Shigandang.Enemy
 
         private void Update()
         {
-            if (waypoints == null || currentIndex >= waypoints.Length)
+            if (reachedEnd || waypoints == null || currentIndex >= waypoints.Length)
             {
                 return;
             }
@@ -53,7 +61,11 @@ namespace Shigandang.Enemy
 
                 if (currentIndex >= waypoints.Length)
                 {
-                    Debug.Log("敌人到达村口（任务01验收点）");
+                    reachedEnd = true;
+                    if (GameManager.Instance != null)
+                    {
+                        GameManager.Instance.LoseLife(lifeDamage);
+                    }
                     Destroy(gameObject);
                 }
             }
