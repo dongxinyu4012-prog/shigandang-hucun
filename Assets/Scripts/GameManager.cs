@@ -5,9 +5,12 @@ using UnityEngine.UI;
 namespace Shigandang.Core
 {
     /// <summary>
-    /// 任务03：游戏总管。管金币、生命、胜负判定，并把数字显示到 UI 上。
-    /// 用单例（Singleton）：场景里只放一个 GameManager，
-    /// 其他脚本通过 GameManager.Instance 就能找到它，不用逐个拖引用。
+    /// 任务04版（替换任务03版）：游戏总管。管金币、生命、胜负判定，
+    /// 并把数字显示到 UI 上。
+    /// 本版新增：游戏结束时弹出结算面板（胜利/失败文字），并暂停游戏；
+    /// 点结算面板上的「再来一局」由 GameFlow 负责重开。
+    /// 注意：原有字段名全部保留，覆盖脚本后 Inspector 里拖好的引用不会丢，
+    /// 新增的 resultPanel、resultText 两个槽需要手动拖一次。
     /// </summary>
     public class GameManager : MonoBehaviour
     {
@@ -29,6 +32,13 @@ namespace Shigandang.Core
 
         [Tooltip("显示波次的 Text")]
         [SerializeField] private Text waveText;
+
+        [Header("结算面板（任务04新增，把 ResultPanel 和它里面的 ResultText 拖进来）")]
+        [Tooltip("结算面板，平时隐藏，游戏结束时显示")]
+        [SerializeField] private GameObject resultPanel;
+
+        [Tooltip("结算面板里显示胜利/失败的 Text")]
+        [SerializeField] private Text resultText;
 
         private int gold;
         private int lives;
@@ -57,6 +67,13 @@ namespace Shigandang.Core
         {
             gold = startGold;
             lives = startLives;
+
+            // 开局先把结算面板藏好，哪怕编辑时忘了取消勾选也不会挡画面。
+            if (resultPanel != null)
+            {
+                resultPanel.SetActive(false);
+            }
+
             RefreshUI();
         }
 
@@ -134,6 +151,25 @@ namespace Shigandang.Core
             IsGameEnded = true;
             Debug.Log(isVictory ? "胜利：守住村子了！" : "失败：村口被攻破！");
             OnGameEnded?.Invoke();
+
+            // 弹出结算面板。漏拖引用时只打印日志，游戏照常结束，不报错。
+            if (resultText != null)
+            {
+                resultText.text = isVictory ? "胜利：守住村子了！" : "失败：村口被攻破！";
+            }
+
+            if (resultPanel != null)
+            {
+                resultPanel.SetActive(true);
+            }
+            else
+            {
+                Debug.LogWarning("GameManager：Result Panel 没有拖引用，结算面板不会显示");
+            }
+
+            // 暂停游戏：敌人和塔都停住，结算面板的按钮不受影响，照常能点。
+            // 重开时 GameFlow 会把 timeScale 改回 1。
+            Time.timeScale = 0f;
         }
 
         private void RefreshUI()
