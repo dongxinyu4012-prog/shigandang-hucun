@@ -5,10 +5,11 @@ using UnityEngine.UI;
 namespace Shigandang.Core
 {
     /// <summary>
-    /// 任务04版（替换任务03版）：游戏总管。管金币、生命、胜负判定，
+    /// 任务06版（替换任务04版）：游戏总管。管金币、生命、胜负判定，
     /// 并把数字显示到 UI 上。
     /// 本版新增：游戏结束时弹出结算面板（胜利/失败文字），并暂停游戏；
     /// 点结算面板上的「再来一局」由 GameFlow 负责重开。
+    /// 本版新增 AddLives()，供回春符加生命；其余不变。
     /// 注意：原有字段名全部保留，覆盖脚本后 Inspector 里拖好的引用不会丢，
     /// 新增的 resultPanel、resultText 两个槽需要手动拖一次。
     /// </summary>
@@ -127,6 +128,19 @@ namespace Shigandang.Core
             {
                 EndGame(false);
             }
+        }
+
+        /// <summary>回春符调用，增加生命。</summary>
+        public void AddLives(int amount)
+        {
+            if (IsGameEnded)
+            {
+                return;
+            }
+
+            lives += amount;
+            RefreshUI();
+            Debug.Log($"生命 +{amount}，当前生命 {lives}");
         }
 
         /// <summary>EnemySpawner 每开始一波时调用，更新波次显示。</summary>

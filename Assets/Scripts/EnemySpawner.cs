@@ -5,10 +5,13 @@ using UnityEngine;
 namespace Shigandang.Enemy
 {
     /// <summary>
-    /// 任务04版（替换任务03版）：波次生成器。
+    /// 任务06版（替换任务04版）：波次生成器。
     /// 本版改动：不再一进游戏就自动出怪，改为等玩家点「开始游戏」后，
     /// 由 GameFlow 调用 BeginWaves() 才开始波次。
-    /// 其余和任务03相同：3 波自动推进，最后一波清空判胜，失败立即停止。
+    /// 本版改动：每波结束（非最后一波）先弹符箓三选一并暂停，
+    /// 玩家选完恢复，再等 waveInterval 秒出下一波；
+    /// 最后一波清空直接胜利，不弹符箓。失败立即停止（同前）。
+    /// 需要场景里有 TalismanManager；没有则跳过选择、照常推进。
     /// 注意：所有字段名和任务03版相同，覆盖脚本后 Inspector 引用不会丢。
     /// </summary>
     public class EnemySpawner : MonoBehaviour
@@ -112,6 +115,19 @@ namespace Shigandang.Enemy
 
                 if (wave < waveCounts.Length - 1)
                 {
+                    // 波间符箓三选一：面板弹出期间游戏暂停、不刷怪，
+                    // 玩家选完（timeScale 已恢复）才继续往下走。
+                    if (TalismanManager.Instance != null
+                        && !GameManager.Instance.IsGameEnded)
+                    {
+                        yield return TalismanManager.Instance.WaitForChoice();
+                    }
+
+                    if (GameManager.Instance.IsGameEnded)
+                    {
+                        yield break;
+                    }
+
                     Debug.Log($"第 {wave + 1} 波结束，{waveInterval} 秒后下一波");
                     yield return new WaitForSeconds(waveInterval);
                 }

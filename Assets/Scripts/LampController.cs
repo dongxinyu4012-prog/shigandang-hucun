@@ -9,6 +9,7 @@ namespace Shigandang.Core
     /// 玩家可以花金币添油扩光，也可以免费熄灯缩小光圈引怪赚钱。
     /// 本脚本挂在 Lamp 物体上，用单例让塔和敌人随时查询
     /// “我现在在不在光里”（IsInLight）。
+    /// 任务06新增 AddRadiusPermanent()，供油灯符永久扩光。
     /// </summary>
     public class LampController : MonoBehaviour
     {
@@ -125,6 +126,17 @@ namespace Shigandang.Core
             currentRadius = Mathf.Max(minRadius, currentRadius - radiusStep);
             RefreshVisual();
             Debug.Log("灯影：熄灯引怪，光圈半径变为 " + currentRadius.ToString("0.0") + "，影区敌人更快但掉钱更多");
+        }
+
+        /// <summary>
+        /// 油灯符调用：光圈半径永久增加，不花金币，
+        /// 但仍受 maxRadius 上限约束（和添油共用同一个上限）。
+        /// </summary>
+        public void AddRadiusPermanent(float amount)
+        {
+            currentRadius = Mathf.Min(maxRadius, currentRadius + amount);
+            RefreshVisual();
+            Debug.Log("灯影：油灯符生效，光圈半径变为 " + currentRadius.ToString("0.0"));
         }
 
         // Circle 精灵默认直径 1 个单位，所以缩放 = 半径 × 2（直径）。

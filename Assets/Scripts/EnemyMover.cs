@@ -4,11 +4,13 @@ using UnityEngine;
 namespace Shigandang.Enemy
 {
     /// <summary>
-    /// 任务05版（替换任务03版）：让敌人沿一组路点（Waypoint）依次移动。
+    /// 任务06版（替换任务05版）：让敌人沿一组路点（Waypoint）依次移动。
     /// 路点就是地图上预先摆好的空物体，敌人从第0个走到最后一个。
     /// 到达最后一个路点（村口）时扣玩家 1 点生命。
     /// 本版接入灯影：敌人在影区（光圈外）移速 +15%，
     /// 每帧实时判定，进出光圈速度立刻变化。
+    /// 本版接入符箓：镇妖符让全体敌人移速乘 0.9，
+    /// 倍率存在 TalismanManager，与影区加速相乘。
     /// </summary>
     public class EnemyMover : MonoBehaviour
     {
@@ -57,6 +59,10 @@ namespace Shigandang.Enemy
             if (LampController.Instance != null && !LampController.Instance.IsInLight(transform.position))
             {
                 speed *= LampController.Instance.ShadowSpeedMultiplier;
+            }
+            if (TalismanManager.Instance != null)
+            {
+                speed *= TalismanManager.Instance.EnemySpeedMultiplier;
             }
 
             transform.position = Vector3.MoveTowards(
