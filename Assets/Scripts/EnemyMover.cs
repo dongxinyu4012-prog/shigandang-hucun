@@ -4,9 +4,11 @@ using UnityEngine;
 namespace Shigandang.Enemy
 {
     /// <summary>
-    /// 任务03版（替换任务01版）：让敌人沿一组路点（Waypoint）依次移动。
+    /// 任务05版（替换任务03版）：让敌人沿一组路点（Waypoint）依次移动。
     /// 路点就是地图上预先摆好的空物体，敌人从第0个走到最后一个。
-    /// 本版新增：到达最后一个路点（村口）时扣玩家 1 点生命。
+    /// 到达最后一个路点（村口）时扣玩家 1 点生命。
+    /// 本版接入灯影：敌人在影区（光圈外）移速 +15%，
+    /// 每帧实时判定，进出光圈速度立刻变化。
     /// </summary>
     public class EnemyMover : MonoBehaviour
     {
@@ -50,10 +52,17 @@ namespace Shigandang.Enemy
 
             // MoveTowards：朝目标移动固定步长，不会冲过头。
             // 乘 Time.deltaTime 是为了让速度与帧率无关。
+            // 灯影判定：影区敌人移速 +15%，光圈内恢复正常速度。
+            float speed = moveSpeed;
+            if (LampController.Instance != null && !LampController.Instance.IsInLight(transform.position))
+            {
+                speed *= LampController.Instance.ShadowSpeedMultiplier;
+            }
+
             transform.position = Vector3.MoveTowards(
                 transform.position,
                 target.position,
-                moveSpeed * Time.deltaTime);
+                speed * Time.deltaTime);
 
             if (Vector3.Distance(transform.position, target.position) <= arriveDistance)
             {

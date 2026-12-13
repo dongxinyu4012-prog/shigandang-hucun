@@ -1,12 +1,14 @@
+using Shigandang.Core;
 using Shigandang.Enemy;
 using UnityEngine;
 
 namespace Shigandang.Tower
 {
     /// <summary>
-    /// 任务02：防御塔。自动寻找射程内最近的敌人，
-    /// 按固定间隔发射追踪子弹。任务02 只做这一种塔，
-    /// 后面 6 种塔都是在它基础上改数值和加特殊效果。
+    /// 任务05版（替换任务02版）：防御塔。自动寻找射程内最近的敌人，
+    /// 按固定间隔发射追踪子弹。
+    /// 本版接入灯影：塔在光圈内时开火间隔乘 0.8（攻速 +20%），
+    /// 每次开火时实时判定，扩光/熄灯立刻影响下一发。
     /// </summary>
     public class Tower : MonoBehaviour
     {
@@ -43,7 +45,14 @@ namespace Shigandang.Tower
             }
 
             FireAt(target);
-            fireTimer = fireInterval;
+
+            // 灯影判定：塔在光圈内攻速 +20%（间隔乘 0.8）。
+            float interval = fireInterval;
+            if (LampController.Instance != null && LampController.Instance.IsInLight(transform.position))
+            {
+                interval *= LampController.Instance.TowerIntervalMultiplier;
+            }
+            fireTimer = interval;
         }
 
         private EnemyHealth FindNearestEnemyInRange()
