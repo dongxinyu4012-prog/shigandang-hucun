@@ -5,11 +5,13 @@ using UnityEngine.UI;
 namespace Shigandang.Core
 {
     /// <summary>
-    /// 任务06版（替换任务04版）：游戏总管。管金币、生命、胜负判定，
+    /// 任务08版（替换任务06版）：游戏总管。管金币、生命、胜负判定，
     /// 并把数字显示到 UI 上。
     /// 本版新增：游戏结束时弹出结算面板（胜利/失败文字），并暂停游戏；
     /// 点结算面板上的「再来一局」由 GameFlow 负责重开。
-    /// 本版新增 AddLives()，供回春符加生命；其余不变。
+    /// 本版平衡修正：开局金币默认值 150 改 200（实测 2 塔第 3 波失败，
+    /// 开局要能八卦+剑卫+余钱添油）。注意：场景里已保存的 Inspector 值
+    /// 不会被默认值覆盖，必须在 Inspector 里手动把 Start Gold 改成 200。
     /// 注意：原有字段名全部保留，覆盖脚本后 Inspector 里拖好的引用不会丢，
     /// 新增的 resultPanel、resultText 两个槽需要手动拖一次。
     /// </summary>
@@ -18,8 +20,8 @@ namespace Shigandang.Core
         public static GameManager Instance { get; private set; }
 
         [Header("开局数值")]
-        [Tooltip("开局金币。建一座塔花 50，正好够建 3 座")]
-        [SerializeField] private int startGold = 150;
+        [Tooltip("开局金币 200：八卦80+剑卫50+余70，或剑卫x3+余50")]
+        [SerializeField] private int startGold = 200;
 
         [Tooltip("村口生命。敌人到达村口扣 1，归零失败")]
         [SerializeField] private int startLives = 10;

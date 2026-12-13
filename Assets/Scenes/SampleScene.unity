@@ -497,7 +497,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Shigandang.Enemy.EnemySpawner
   enemyPrefab: {fileID: 2635291681226226217, guid: 9446f68d579b7874d99e1ddd94344b9f, type: 3}
-  spawnInterval: 1
+  fastPrefab: {fileID: 2635291681226226217, guid: 6ac8f023349f59748bf84a3a4ffbc195, type: 3}
+  armorPrefab: {fileID: 2635291681226226217, guid: 2aec3c92ddc1e0b4d84e3d23527c76ea, type: 3}
+  bossPrefab: {fileID: 2635291681226226217, guid: e67d05777eebf5f45a3f2608adb34d18, type: 3}
+  spawnInterval: 0.9
   waveCounts: 05000000080000000c000000i
   firstWaveDelay: 5
   waveInterval: 3
@@ -3332,7 +3335,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 04d766e7cadd1034296fc0ec9bf49f87, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Shigandang.Core.GameManager
-  startGold: 150
+  startGold: 200
   startLives: 10
   goldText: {fileID: 1364260467}
   livesText: {fileID: 709867988}
